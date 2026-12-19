@@ -3,831 +3,185 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FIFA Gacha v5.2</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
-    body {
-      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-      color: white;
-      min-height: 100vh;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    h1 {
-      font-size: 40px;
-      margin-bottom: 20px;
-      background: linear-gradient(to right, #00dbde, #fc00ff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .btn-container {
-      display: flex;
-      gap: 15px;
-      margin: 20px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .btn {
-      padding: 15px 25px;
-      background: linear-gradient(to right, #00c6ff, #0072ff);
-      border: none;
-      border-radius: 15px;
-      color: white;
-      font-size: 18px;
-      cursor: pointer;
-      box-shadow: 0 0 20px rgba(0,198,255,0.5);
-      transition: transform 0.3s;
-      pointer-events: none;
-      opacity: 0.5;
-    }
-    .btn.enabled {
-      pointer-events: auto;
-      opacity: 1;
-    }
-    .btn.enabled:hover { transform: scale(1.05); }
-    .card {
-      width: 150px;
-      height: 220px;
-      border-radius: 15px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-      transition: transform 0.3s, opacity 0.5s;
-      position: relative;
-      overflow: hidden;
-      margin: 10px;
-    }
-    .card:hover { transform: scale(1.05); }
-    .card-name { font-size: 16px; font-weight: bold; margin-top: 10px; }
-    .card-ovr { font-size: 24px; font-weight: bold; margin-top: 5px; }
-    .card-emoji { font-size: 50px; }
-    .rarity-border {
-      position: absolute;
-      top: 2px; left: 2px; right: 2px; bottom: 2px;
-      border-radius: 15px;
-      pointer-events: none;
-    }
-    .cards-container {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 15px;
-      margin-top: 20px;
-    }
-    #goatAnimation {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: #000;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 80px;
-      font-weight: bold;
-      color: gold;
-      z-index: 1000;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.5s;
-    }
-    #eliteAnimation {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: #000;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 80px;
-      font-weight: bold;
-      color: red;
-      z-index: 1000;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.5s;
-    }
-    #secretAnimation {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: #000;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 80px;
-      font-weight: bold;
-      color: white;
-      z-index: 1000;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.5s;
-    }
-    #adminPanel {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: rgba(0,0,0,0.8);
-      padding: 20px;
-      border-radius: 15px;
-      z-index: 1001;
-      display: none;
-    }
-    #adminInput {
-      width: 100%;
-      padding: 10px;
-      margin: 10px 0;
-      border-radius: 5px;
-      border: none;
-      background: #333;
-      color: white;
-    }
-    #adminBtn {
-      width: 100%;
-      padding: 10px;
-      background: #00c6ff;
-      border: none;
-      border-radius: 5px;
-      color: white;
-      cursor: pointer;
-    }
-    #indexWindow {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 90%;
-      max-width: 800px;
-      max-height: 80vh;
-      background: rgba(0,0,0,0.9);
-      border-radius: 20px;
-      padding: 20px;
-      z-index: 1002;
-      display: none;
-      overflow-y: auto;
-      box-shadow: 0 0 30px rgba(0,200,255,0.5);
-    }
-    .index-card {
-      width: 100px;
-      height: 150px;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      margin: 10px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
-      transition: transform 0.3s;
-      position: relative;
-      overflow: hidden;
-    }
-    .index-card.unopened {
-      background: #444;
-      opacity: 0.5;
-    }
-    .index-card.opened {
-      background: #2c5364;
-    }
-    .index-card:hover { transform: scale(1.05); }
-    .index-card-name { font-size: 12px; font-weight: bold; margin-top: 5px; }
-    .index-card-ovr { font-size: 16px; font-weight: bold; margin-top: 3px; }
-    .index-card-emoji { font-size: 30px; }
-    .rarity-border-index {
-      position: absolute;
-      top: 1px; left: 1px; right: 1px; bottom: 1px;
-      border-radius: 10px;
-      pointer-events: none;
-    }
-    .index-container {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-    }
-    #closeIndex {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: #ff5555;
-      border: none;
-      border-radius: 50%;
-      width: 30px;
-      height: 30px;
-      cursor: pointer;
-      font-size: 16px;
-    }
-  </style>
+  <title>FIFA Gacha — коллекция легенд</title>
+  <meta name="description" content="Гача-коллекция футбольных карт: 56 легенд, честные шансы, pity-система и прогресс, который сохраняется." />
+  <meta name="theme-color" content="#080c14" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>" />
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <div class="bg-glow" aria-hidden="true"></div>
 
-<h1>⚽ FIFA Gacha v5.2</h1>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">⚽</span>
+      <span class="brand__text">
+        <strong>FIFA GACHA</strong>
+        <small>коллекция легенд</small>
+      </span>
+    </div>
 
-<div class="btn-container">
-  <button class="btn" id="btn1" onclick="openCards(1)">1 карта</button>
-  <button class="btn" id="btn3" onclick="openCards(3)">3 карты</button>
-  <button class="btn" id="btn5" onclick="openCards(5)">5 карт</button>
-  <button class="btn" id="btn5x" onclick="openCardsWithLuck(1, 5)">1 с 5x</button>
-  <button class="btn" id="btn10x" onclick="openCardsWithLuck(1, 10)">1 с 10x</button>
-  <button class="btn enabled" onclick="showIndex()">Индекс</button>
-  <button class="btn" id="specialBtn" onclick="openSpecial()">Секретная карта</button>
-</div>
+    <div class="topbar__actions">
+      <button class="chip chip--coins" id="coinsBtn" type="button" title="Баланс монет">
+        <span aria-hidden="true">🪙</span>
+        <strong id="coinsValue">0</strong>
+      </button>
+      <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" title="Звук (M)">
+        <span id="soundIcon" aria-hidden="true">🔊</span>
+        <span class="sr-only">Переключить звук</span>
+      </button>
+      <button class="btn btn--ghost" id="collectionBtn" type="button">
+        Индекс
+        <span class="btn__meta" id="collectionCount">0/56</span>
+      </button>
+    </div>
+  </header>
 
-<div class="cards-container" id="cardsContainer"></div>
+  <main>
+    <section class="hero">
+      <h1>Собери всех. Даже GOAT.</h1>
+      <p class="hero__lead">
+        56 карт от бронзы до секретных. Честные шансы, гарантии на неудачных сериях,
+        дубликаты возвращаются монетами, прогресс не теряется.
+      </p>
 
-<div id="goatAnimation">GOAT</div>
-<div id="eliteAnimation">ELITE</div>
-<div id="secretAnimation">???</div>
-
-<div id="adminPanel">
-  <input type="password" id="adminInput" placeholder="Введите пароль">
-  <button id="adminBtn" onclick="checkPassword()">Войти</button>
-</div>
-
-<div id="indexWindow">
-  <button id="closeIndex" onclick="hideIndex()">×</button>
-  <h2 style="text-align: center; margin-bottom: 20px;">Индекс карт</h2>
-  <div class="index-container" id="indexContainer"></div>
-</div>
-
-<script>
-  const players = [
-    { name: 'Месси', ovr: 93, bgColor: '#ffffff', rarity: 'legendary', emoji: '⚡', border: 'linear-gradient(45deg, #FFD700, #FFA500)', chance: 0.5 },
-    { name: 'Роналду', ovr: 91, bgColor: '#f0f0f0', rarity: 'epic', emoji: '🔥', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1 },
-    { name: 'Неймар', ovr: 89, bgColor: '#e0e0e0', rarity: 'rare', emoji: '🌟', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3.5 },
-    { name: 'Холанд', ovr: 92, bgColor: '#d0d0d0', rarity: 'epic', emoji: '⚽', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1 },
-    { name: 'Мбаппе', ovr: 91, bgColor: '#c0c0c0', rarity: 'epic', emoji: '💨', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1 },
-    { name: 'Димитров', ovr: 75, bgColor: '#b0b0b0', rarity: 'common', emoji: '🏃', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 85 },
-    { name: 'Салах', ovr: 88, bgColor: '#a0a0a0', rarity: 'rare', emoji: '🦅', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3.5 },
-    { name: 'Бензема', ovr: 90, bgColor: '#909090', rarity: 'epic', emoji: '👑', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1 },
-    { name: 'Канте', ovr: 87, bgColor: '#808080', rarity: 'rare', emoji: '🛡️', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3.5 },
-    { name: 'Марадона', ovr: 99, bgColor: '#707070', rarity: 'mythic', emoji: '⚽', border: 'linear-gradient(45deg, #FF0000, #FFFF00)', chance: 0.1 },
-    { name: 'Пеле', ovr: 98, bgColor: '#606060', rarity: 'mythic', emoji: '⚽', border: 'linear-gradient(45deg, #FF0000, #FFFF00)', chance: 0.1 },
-    { name: 'Зидан', ovr: 96, bgColor: '#505050', rarity: 'mythic', emoji: '👑', border: 'linear-gradient(45deg, #FF0000, #FFFF00)', chance: 0.2 },
-    { name: 'Криштиану', ovr: 94, bgColor: '#404040', rarity: 'legendary', emoji: '🔥', border: 'linear-gradient(45deg, #FFD700, #FFA500)', chance: 0.4 },
-    { name: 'Роналдиньо', ovr: 95, bgColor: '#303030', rarity: 'legendary', emoji: '✨', border: 'linear-gradient(45deg, #FFD700, #FFA500)', chance: 0.3 },
-    { name: 'Ибрагимович', ovr: 92, bgColor: '#202020', rarity: 'epic', emoji: '🦁', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 0.8 },
-    { name: 'Рамос', ovr: 89, bgColor: '#101010', rarity: 'rare', emoji: '🛡️', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 2 },
-    { name: 'Модрич', ovr: 91, bgColor: '#000000', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 0.9 },
-    { name: 'Буффон', ovr: 90, bgColor: '#151515', rarity: 'epic', emoji: '🥅', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1 },
-    { name: 'Карлос', ovr: 88, bgColor: '#252525', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 2.5 },
-    { name: 'Туран', ovr: 85, bgColor: '#353535', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4 },
-    { name: 'Робиньо', ovr: 87, bgColor: '#454545', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3 },
-    { name: 'Дзаньоло', ovr: 84, bgColor: '#555555', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.5 },
-    { name: 'Лукас', ovr: 82, bgColor: '#656565', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 10 },
-    { name: 'Макаров', ovr: 78, bgColor: '#757575', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 15 },
-    { name: 'Семак', ovr: 80, bgColor: '#858585', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 12 },
-    { name: 'Акинфеев', ovr: 86, bgColor: '#959595', rarity: 'rare', emoji: '🥅', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3.5 },
-    { name: 'Кержаков', ovr: 83, bgColor: '#a5a5a5', rarity: 'rare', emoji: '⚽', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.5 },
-    { name: 'Кокорин', ovr: 81, bgColor: '#b5b5b5', rarity: 'common', emoji: '⚽', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 10 },
-    { name: 'Мирзов', ovr: 79, bgColor: '#c5c5c5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 13 },
-    { name: 'Аршавин', ovr: 85, bgColor: '#d5d5d5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4 },
-    { name: 'Кевин', ovr: 88, bgColor: '#e5e5e5', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2 },
-    { name: 'Клопп', ovr: 80, bgColor: '#f5f5f5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 14 },
-    { name: 'Месси-2018', ovr: 94, bgColor: '#050505', rarity: 'legendary', emoji: '⚡', border: 'linear-gradient(45deg, #FFD700, #FFA500)', chance: 0.4 },
-    { name: 'Роналду-2017', ovr: 93, bgColor: '#151515', rarity: 'legendary', emoji: '⚡', border: 'linear-gradient(45deg, #FFD700, #FFA500)', chance: 0.5 },
-    { name: 'Неймар-2019', ovr: 90, bgColor: '#252525', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1 },
-    { name: 'Мбаппе-2022', ovr: 92, bgColor: '#353535', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 0.9 },
-    { name: 'Холанд-2023', ovr: 93, bgColor: '#454545', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 0.8 },
-    { name: 'Бэйл', ovr: 87, bgColor: '#555555', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3 },
-    { name: 'Агуэро', ovr: 89, bgColor: '#656565', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1.5 },
-    { name: 'Торрес', ovr: 86, bgColor: '#757575', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3.5 },
-    { name: 'Роббен', ovr: 88, bgColor: '#858585', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2 },
-    { name: 'Шевченко', ovr: 89, bgColor: '#959595', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1.8 },
-    { name: 'Карлос-2002', ovr: 90, bgColor: '#a5a5a5', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1.2 },
-    { name: 'Канаверо', ovr: 87, bgColor: '#b5b5b5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3.2 },
-    { name: 'Фигу', ovr: 88, bgColor: '#c5c5c5', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.2 },
-    { name: 'Рикардо', ovr: 85, bgColor: '#d5d5d5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.2 },
-    { name: 'Овiedo', ovr: 82, bgColor: '#e5e5e5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 11 },
-    { name: 'Санчес', ovr: 84, bgColor: '#f5f5f5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5 },
-    { name: 'Вальдес', ovr: 81, bgColor: '#050505', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 16 },
-    { name: 'Пике', ovr: 85, bgColor: '#151515', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.5 },
-    { name: 'Альба', ovr: 83, bgColor: '#252525', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 6 },
-    { name: 'Карвахаль', ovr: 84, bgColor: '#353535', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.5 },
-    { name: 'Рамос-2018', ovr: 88, bgColor: '#454545', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.5 },
-    { name: 'Марсело', ovr: 87, bgColor: '#555555', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3.8 },
-    { name: 'Навас', ovr: 86, bgColor: '#656565', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.2 },
-    { name: 'Куртуа', ovr: 89, bgColor: '#757575', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1.8 },
-    { name: 'Тибо', ovr: 90, bgColor: '#858585', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1.5 },
-    { name: 'Нойер', ovr: 91, bgColor: '#959595', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1.2 },
-    { name: 'Лев', ovr: 89, bgColor: '#a5a5a5', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1.6 },
-    { name: 'Карлос-2006', ovr: 88, bgColor: '#b5b5b5', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2 },
-    { name: 'Канаверо-2006', ovr: 87, bgColor: '#c5c5c5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3.2 },
-    { name: 'Фигу-2006', ovr: 86, bgColor: '#d5d5d5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3.8 },
-    { name: 'Рикардо-2006', ovr: 84, bgColor: '#e5e5e5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5 },
-    { name: 'Овiedo-2006', ovr: 81, bgColor: '#f5f5f5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 12 },
-    { name: 'Санчес-2006', ovr: 83, bgColor: '#050505', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 6 },
-    { name: 'Вальдес-2006', ovr: 80, bgColor: '#151515', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 18 },
-    { name: 'Пике-2006', ovr: 84, bgColor: '#252525', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.2 },
-    { name: 'Альба-2006', ovr: 82, bgColor: '#353535', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 14 },
-    { name: 'Карвахаль-2006', ovr: 83, bgColor: '#454545', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 6.5 },
-    { name: 'Рамос-2006', ovr: 86, bgColor: '#555555', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.5 },
-    { name: 'Марсело-2006', ovr: 85, bgColor: '#656565', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.2 },
-    { name: 'Навас-2006', ovr: 84, bgColor: '#757575', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.8 },
-    { name: 'Куртуа-2006', ovr: 88, bgColor: '#858585', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.2 },
-    { name: 'Тибо-2006', ovr: 89, bgColor: '#959595', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1.9 },
-    { name: 'Нойер-2006', ovr: 90, bgColor: '#a5a5a5', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 1.4 },
-    { name: 'Лев-2006', ovr: 88, bgColor: '#b5b5b5', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.1 },
-    { name: 'Клопп-2006', ovr: 81, bgColor: '#c5c5c5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 17 },
-    { name: 'Гвардиола', ovr: 85, bgColor: '#d5d5d5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.8 },
-    { name: 'Анчелотти', ovr: 86, bgColor: '#e5e5e5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.5 },
-    { name: 'Контр', ovr: 84, bgColor: '#f5f5f5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.5 },
-    { name: 'Сака', ovr: 87, bgColor: '#050505', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3.5 },
-    { name: 'Фоден', ovr: 86, bgColor: '#151515', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4 },
-    { name: 'Бруно', ovr: 88, bgColor: '#252525', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.5 },
-    { name: 'Махрез', ovr: 85, bgColor: '#353535', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.2 },
-    { name: 'Ди Мария', ovr: 87, bgColor: '#454545', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.8 },
-    { name: 'Озил', ovr: 86, bgColor: '#555555', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 3 },
-    { name: 'Матуиди', ovr: 84, bgColor: '#656565', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.8 },
-    { name: 'Витсел', ovr: 83, bgColor: '#757575', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.2 },
-    { name: 'Кессьель', ovr: 85, bgColor: '#858585', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.5 },
-    { name: 'Родри', ovr: 87, bgColor: '#959595', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.5 },
-    { name: 'Канселу', ovr: 84, bgColor: '#a5a5a5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.8 },
-    { name: 'Менди', ovr: 83, bgColor: '#b5b5b5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.5 },
-    { name: 'Диаз', ovr: 82, bgColor: '#c5c5c5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 12 },
-    { name: 'Кавани', ovr: 85, bgColor: '#d5d5d5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.2 },
-    { name: 'Икарди', ovr: 84, bgColor: '#e5e5e5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.8 },
-    { name: 'Милинкович', ovr: 83, bgColor: '#f5f5f5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.2 },
-    { name: 'Брозович', ovr: 82, bgColor: '#050505', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 13 },
-    { name: 'Ньянку', ovr: 81, bgColor: '#151515', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 15 },
-    { name: 'Руис', ovr: 80, bgColor: '#252525', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 16 },
-    { name: 'Сесар', ovr: 79, bgColor: '#353535', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 17 },
-    { name: 'Толедо', ovr: 78, bgColor: '#454545', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 18 },
-    { name: 'Варгас', ovr: 77, bgColor: '#555555', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 19 },
-    { name: 'Ромеро', ovr: 76, bgColor: '#656565', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 20 },
-    { name: 'Фернандо', ovr: 75, bgColor: '#757575', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 21 },
-    { name: 'Альварес', ovr: 74, bgColor: '#858585', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 22 },
-    { name: 'Морено', ovr: 73, bgColor: '#959595', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 23 },
-    { name: 'Суарес', ovr: 72, bgColor: '#a5a5a5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 24 },
-    { name: 'Агуирре', ovr: 71, bgColor: '#b5b5b5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 25 },
-    { name: 'Родригес', ovr: 70, bgColor: '#c5c5c5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 26 },
-    { name: 'Мендес', ovr: 69, bgColor: '#d5d5d5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 27 },
-    { name: 'Бенитес', ovr: 68, bgColor: '#e5e5e5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 28 },
-    { name: 'Торрес-2006', ovr: 87, bgColor: '#f5f5f5', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.8 },
-    { name: 'Рауль', ovr: 88, bgColor: '#050505', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.2 },
-    { name: 'Касильяс', ovr: 86, bgColor: '#151515', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.5 },
-    { name: 'Пуэль', ovr: 81, bgColor: '#252525', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 15 },
-    { name: 'Лалана', ovr: 82, bgColor: '#353535', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 14 },
-    { name: 'Марез', ovr: 83, bgColor: '#454545', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 6 },
-    { name: 'Алдервейрелд', ovr: 84, bgColor: '#555555', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.5 },
-    { name: 'Компани', ovr: 85, bgColor: '#656565', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5 },
-    { name: 'Лампард', ovr: 86, bgColor: '#757575', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.8 },
-    { name: 'Джеррард', ovr: 87, bgColor: '#858585', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.5 },
-    { name: 'Сколари', ovr: 80, bgColor: '#959595', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 16 },
-    { name: 'Мойсес', ovr: 79, bgColor: '#a5a5a5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 17 },
-    { name: 'Рафинья', ovr: 78, bgColor: '#b5b5b5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 18 },
-    { name: 'Куарежма', ovr: 81, bgColor: '#c5c5c5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 15 },
-    { name: 'Мане', ovr: 85, bgColor: '#d5d5d5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.5 },
-    { name: 'Фирмино', ovr: 84, bgColor: '#e5e5e5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5 },
-    { name: 'Фелипе', ovr: 82, bgColor: '#f5f5f5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 14 },
-    { name: 'Маркиньос', ovr: 83, bgColor: '#050505', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.5 },
-    { name: 'Тиаго', ovr: 81, bgColor: '#151515', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 13 },
-    { name: 'Кумбра', ovr: 80, bgColor: '#252525', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 14 },
-    { name: 'Лукас-2006', ovr: 82, bgColor: '#353535', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 12 },
-    { name: 'Макаров-2006', ovr: 78, bgColor: '#454545', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 15 },
-    { name: 'Семак-2006', ovr: 80, bgColor: '#555555', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 12 },
-    { name: 'Акинфеев-2006', ovr: 86, bgColor: '#656565', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3.5 },
-    { name: 'Кержаков-2006', ovr: 83, bgColor: '#757575', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.5 },
-    { name: 'Кокорин-2006', ovr: 81, bgColor: '#858585', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 10 },
-    { name: 'Мирзов-2006', ovr: 79, bgColor: '#959595', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 13 },
-    { name: 'Аршавин-2006', ovr: 85, bgColor: '#a5a5a5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4 },
-    { name: 'Кевин-2006', ovr: 88, bgColor: '#b5b5b5', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2 },
-    { name: 'Клопп-2006', ovr: 80, bgColor: '#c5c5c5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 14 },
-    { name: 'Гвардиола-2006', ovr: 85, bgColor: '#d5d5d5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.8 },
-    { name: 'Анчелотти-2006', ovr: 86, bgColor: '#e5e5e5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.5 },
-    { name: 'Контр-2006', ovr: 84, bgColor: '#f5f5f5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.5 },
-    { name: 'Сака-2006', ovr: 87, bgColor: '#050505', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3.5 },
-    { name: 'Фоден-2006', ovr: 86, bgColor: '#151515', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4 },
-    { name: 'Бруно-2006', ovr: 88, bgColor: '#252525', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.5 },
-    { name: 'Махрез-2006', ovr: 85, bgColor: '#353535', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.2 },
-    { name: 'Ди Мария-2006', ovr: 87, bgColor: '#454545', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.8 },
-    { name: 'Озил-2006', ovr: 86, bgColor: '#555555', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 3 },
-    { name: 'Матуиди-2006', ovr: 84, bgColor: '#656565', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.8 },
-    { name: 'Витсел-2006', ovr: 83, bgColor: '#757575', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.2 },
-    { name: 'Кессьель-2006', ovr: 85, bgColor: '#858585', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.5 },
-    { name: 'Родри-2006', ovr: 87, bgColor: '#959595', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.5 },
-    { name: 'Канселу-2006', ovr: 84, bgColor: '#a5a5a5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.8 },
-    { name: 'Менди-2006', ovr: 83, bgColor: '#b5b5b5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.5 },
-    { name: 'Диаз-2006', ovr: 82, bgColor: '#c5c5c5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 12 },
-    { name: 'Кавани-2006', ovr: 85, bgColor: '#d5d5d5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.2 },
-    { name: 'Икарди-2006', ovr: 84, bgColor: '#e5e5e5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.8 },
-    { name: 'Милинкович-2006', ovr: 83, bgColor: '#f5f5f5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.2 },
-    { name: 'Брозович-2006', ovr: 82, bgColor: '#050505', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 13 },
-    { name: 'Ньянку-2006', ovr: 81, bgColor: '#151515', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 15 },
-    { name: 'Руис-2006', ovr: 80, bgColor: '#252525', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 16 },
-    { name: 'Сесар-2006', ovr: 79, bgColor: '#353535', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 17 },
-    { name: 'Толедо-2006', ovr: 78, bgColor: '#454545', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 18 },
-    { name: 'Варгас-2006', ovr: 77, bgColor: '#555555', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 19 },
-    { name: 'Ромеро-2006', ovr: 76, bgColor: '#656565', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 20 },
-    { name: 'Фернандо-2006', ovr: 75, bgColor: '#757575', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 21 },
-    { name: 'Альварес-2006', ovr: 74, bgColor: '#858585', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 22 },
-    { name: 'Морено-2006', ovr: 73, bgColor: '#959595', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 23 },
-    { name: 'Суарес-2006', ovr: 72, bgColor: '#a5a5a5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 24 },
-    { name: 'Агуирре-2006', ovr: 71, bgColor: '#b5b5b5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 25 },
-    { name: 'Родригес-2006', ovr: 70, bgColor: '#c5c5c5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 26 },
-    { name: 'Мендес-2006', ovr: 69, bgColor: '#d5d5d5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 27 },
-    { name: 'Бенитес-2006', ovr: 68, bgColor: '#e5e5e5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 28 },
-    { name: 'Торрес-2006-2', ovr: 87, bgColor: '#f5f5f5', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.8 },
-    { name: 'Рауль-2006', ovr: 88, bgColor: '#050505', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.2 },
-    { name: 'Касильяс-2006', ovr: 86, bgColor: '#151515', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.5 },
-    { name: 'Пуэль-2006', ovr: 81, bgColor: '#252525', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 15 },
-    { name: 'Лалана-2006', ovr: 82, bgColor: '#353535', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 14 },
-    { name: 'Марез-2006', ovr: 83, bgColor: '#454545', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 6 },
-    { name: 'Алдервейрелд-2006', ovr: 84, bgColor: '#555555', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.5 },
-    { name: 'Компани-2006', ovr: 85, bgColor: '#656565', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5 },
-    { name: 'Лампард-2006', ovr: 86, bgColor: '#757575', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.8 },
-    { name: 'Джеррард-2006', ovr: 87, bgColor: '#858585', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.5 },
-    { name: 'Сколари-2006', ovr: 80, bgColor: '#959595', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 16 },
-    { name: 'Мойсес-2006', ovr: 79, bgColor: '#a5a5a5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 17 },
-    { name: 'Рафинья-2006', ovr: 78, bgColor: '#b5b5b5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 18 },
-    { name: 'Куарежма-2006', ovr: 81, bgColor: '#c5c5c5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 15 },
-    { name: 'Мане-2006', ovr: 85, bgColor: '#d5d5d5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.5 },
-    { name: 'Фирмино-2006', ovr: 84, bgColor: '#e5e5e5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5 },
-    { name: 'Фелипе-2006', ovr: 82, bgColor: '#f5f5f5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 14 },
-    { name: 'Маркиньос-2006', ovr: 83, bgColor: '#050505', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.5 },
-    { name: 'Тиаго-2006', ovr: 81, bgColor: '#151515', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 13 },
-    { name: 'Кумбра-2006', ovr: 80, bgColor: '#252525', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 14 },
-    { name: 'Лукас-2006-2', ovr: 82, bgColor: '#353535', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 12 },
-    { name: 'Макаров-2006-2', ovr: 78, bgColor: '#454545', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 15 },
-    { name: 'Семак-2006-2', ovr: 80, bgColor: '#555555', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 12 },
-    { name: 'Акинфеев-2006-2', ovr: 86, bgColor: '#656565', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3.5 },
-    { name: 'Кержаков-2006-2', ovr: 83, bgColor: '#757575', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.5 },
-    { name: 'Кокорин-2006-2', ovr: 81, bgColor: '#858585', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 10 },
-    { name: 'Мирзов-2006-2', ovr: 79, bgColor: '#959595', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 13 },
-    { name: 'Аршавин-2006-2', ovr: 85, bgColor: '#a5a5a5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4 },
-    { name: 'Кевин-2006-2', ovr: 88, bgColor: '#b5b5b5', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2 },
-    { name: 'Клопп-2006-2', ovr: 80, bgColor: '#c5c5c5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 14 },
-    { name: 'Гвардиола-2006-2', ovr: 85, bgColor: '#d5d5d5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.8 },
-    { name: 'Анчелотти-2006-2', ovr: 86, bgColor: '#e5e5e5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.5 },
-    { name: 'Контр-2006-2', ovr: 84, bgColor: '#f5f5f5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.5 },
-    { name: 'Сака-2006-2', ovr: 87, bgColor: '#050505', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 3.5 },
-    { name: 'Фоден-2006-2', ovr: 86, bgColor: '#151515', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4 },
-    { name: 'Бруно-2006-2', ovr: 88, bgColor: '#252525', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.5 },
-    { name: 'Махрез-2006-2', ovr: 85, bgColor: '#353535', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.2 },
-    { name: 'Ди Мария-2006-2', ovr: 87, bgColor: '#454545', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.8 },
-    { name: 'Озил-2006-2', ovr: 86, bgColor: '#555555', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 3 },
-    { name: 'Матуиди-2006-2', ovr: 84, bgColor: '#656565', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.8 },
-    { name: 'Витсел-2006-2', ovr: 83, bgColor: '#757575', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.2 },
-    { name: 'Кессьель-2006-2', ovr: 85, bgColor: '#858585', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.5 },
-    { name: 'Родри-2006-2', ovr: 87, bgColor: '#959595', rarity: 'epic', emoji: '⚡', border: 'linear-gradient(45deg, #8A2BE2, #4B0082)', chance: 2.5 },
-    { name: 'Канселу-2006-2', ovr: 84, bgColor: '#a5a5a5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.8 },
-    { name: 'Менди-2006-2', ovr: 83, bgColor: '#b5b5b5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.5 },
-    { name: 'Диаз-2006-2', ovr: 82, bgColor: '#c5c5c5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 12 },
-    { name: 'Кавани-2006-2', ovr: 85, bgColor: '#d5d5d5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.2 },
-    { name: 'Икарди-2006-2', ovr: 84, bgColor: '#e5e5e5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 4.8 },
-    { name: 'Милинкович-2006-2', ovr: 83, bgColor: '#f5f5f5', rarity: 'rare', emoji: '⚡', border: 'linear-gradient(45deg, #00BFFF, #1E90FF)', chance: 5.2 },
-    { name: 'Брозович-2006-2', ovr: 82, bgColor: '#050505', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 13 },
-    { name: 'Ньянку-2006-2', ovr: 81, bgColor: '#151515', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 15 },
-    { name: 'Руис-2006-2', ovr: 80, bgColor: '#252525', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 16 },
-    { name: 'Сесар-2006-2', ovr: 79, bgColor: '#353535', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 17 },
-    { name: 'Толедо-2006-2', ovr: 78, bgColor: '#454545', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 18 },
-    { name: 'Варгас-2006-2', ovr: 77, bgColor: '#555555', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 19 },
-    { name: 'Ромеро-2006-2', ovr: 76, bgColor: '#656565', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 20 },
-    { name: 'Фернандо-2006-2', ovr: 75, bgColor: '#757575', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 21 },
-    { name: 'Альварес-2006-2', ovr: 74, bgColor: '#858585', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 22 },
-    { name: 'Морено-2006-2', ovr: 73, bgColor: '#959595', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 23 },
-    { name: 'Суарес-2006-2', ovr: 72, bgColor: '#a5a5a5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 24 },
-    { name: 'Агуирре-2006-2', ovr: 71, bgColor: '#b5b5b5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 25 },
-    { name: 'Родригес-2006-2', ovr: 70, bgColor: '#c5c5c5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 26 },
-    { name: 'Мендес-2006-2', ovr: 69, bgColor: '#d5d5d5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 27 },
-    { name: 'Бенитес-2006-2', ovr: 68, bgColor: '#e5e5e5', rarity: 'common', emoji: '⚡', border: 'linear-gradient(45deg, #A9A9A9, #696969)', chance: 28 },
-    { name: 'СЕКРЕТ-001', ovr: 100, bgColor: '#000000', rarity: 'secret', emoji: '❓', border: 'linear-gradient(45deg, #000000, #FFFFFF)', chance: 0.001 },
-    { name: 'СЕКРЕТ-002', ovr: 100, bgColor: '#000000', rarity: 'secret', emoji: '❓', border: 'linear-gradient(45deg, #000000, #FFFFFF)', chance: 0.001 }
-  ];
-
-  // Используем массив вместо localStorage
-  let openedCards = [];
-
-  function getRandomPlayer(multiplier = 1) {
-    let adjustedPlayers = [...players];
-    
-    if (multiplier > 1) {
-      // Увеличиваем шансы на редкие карты в зависимости от множителя
-      adjustedPlayers = players.map(p => {
-        if (p.chance <= 5) { // редкие и эпические
-          return {...p, chance: p.chance * (multiplier * 2)}; // удача работает сильнее
-        } else if (p.chance <= 10) { // легендарные
-          return {...p, chance: p.chance * (multiplier * 1.5)};
-        }
-        return p;
-      });
-    }
-    
-    const totalChance = adjustedPlayers.reduce((sum, p) => sum + p.chance, 0);
-    const rand = Math.random() * totalChance;
-    let cumulative = 0;
-    
-    for (const player of adjustedPlayers) {
-      cumulative += player.chance;
-      if (rand <= cumulative) {
-        // Добавляем карту в открытые
-        if (!openedCards.includes(player.name)) {
-          openedCards.push(player.name);
-        }
-        return player;
-      }
-    }
-    return players[0];
-  }
-
-  function getSpecialPlayer() {
-    // Фильтруем только легендарные и элитные карты
-    const specialPlayers = players.filter(p => p.rarity === 'legendary' || p.rarity === 'epic' || p.rarity === 'mythic');
-    // Выбираем случайного из этой группы
-    return specialPlayers[Math.floor(Math.random() * specialPlayers.length)];
-  }
-
-  function playSound(type) {
-    if (type === 'suii') {
-      const audio = new Audio("audio/mpeg;base64,SUQzBAAAAAABEVRYWFgAAAAtAAADY29tbWVudABCaWdTb3VuZEJhbmsuY29tIC8gTGFTb25vdGhlcXVlLm9yZwBURU5DAAAAHQAAA1N3aXRjaCBQbHVzIMKpIE5DSCBTb2Z0d2FyZQBUSVQyAAAABgAAAzIyMzUAVFNTRQAAAA8AAANMYXZmNTcuODMuMTAwAAAAAAAAAAAAAAD/80DEAAAAA0gAAAAATEFNRTMuMTAwVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsRbAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV");
-      audio.play().catch(() => {});
-    } else if (type === 'diamond') {
-      const audio = new Audio("audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==");
-      audio.play().catch(() => {});
-    }
-  }
-
-  function clearCards() {
-    const container = document.getElementById('cardsContainer');
-    container.innerHTML = '';
-  }
-
-  function disableButtons() {
-    document.querySelectorAll('.btn').forEach(btn => {
-      btn.classList.remove('enabled');
-    });
-  }
-
-  function enableButtons() {
-    document.querySelectorAll('.btn').forEach(btn => {
-      btn.classList.add('enabled');
-    });
-  }
-
-  async function showGoatAnimation() {
-    const anim = document.getElementById('goatAnimation');
-    anim.style.background = '#000';
-    anim.style.opacity = '1';
-    await new Promise(resolve => setTimeout(resolve, 500));
-    anim.style.background = 'linear-gradient(135deg, #FFD700, #FFA500)';
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    anim.style.opacity = '0';
-    await new Promise(resolve => setTimeout(resolve, 500));
-  }
-
-  async function showEliteAnimation() {
-    const anim = document.getElementById('eliteAnimation');
-    anim.style.background = '#000';
-    anim.style.opacity = '1';
-    await new Promise(resolve => setTimeout(resolve, 500));
-    anim.style.background = 'linear-gradient(135deg, #FF0000, #8B0000)';
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    anim.style.opacity = '0';
-    await new Promise(resolve => setTimeout(resolve, 500));
-  }
-
-  async function showSecretAnimation() {
-    disableButtons();
-    const anim = document.getElementById('secretAnimation');
-    anim.style.background = '#000';
-    anim.style.opacity = '1';
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Плавный переход к белому
-    anim.style.background = 'linear-gradient(135deg, #FFFFFF, #FFFFFF)';
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    // Убираем ???
-    anim.textContent = '';
-    
-    // Вспышки
-    for (let i = 0; i < 5; i++) {
-      anim.style.background = 'linear-gradient(135deg, #0000FF, #0000FF)';
-      await new Promise(resolve => setTimeout(resolve, 200));
-      anim.style.background = 'linear-gradient(135deg, #FFD700, #FFD700)';
-      await new Promise(resolve => setTimeout(resolve, 200));
-      anim.style.background = 'linear-gradient(135deg, #FF0000, #FF0000)';
-      await new Promise(resolve => setTimeout(resolve, 200));
-    }
-    
-    // Мерцание
-    for (let i = 0; i < 10; i++) {
-      anim.style.opacity = '0';
-      await new Promise(resolve => setTimeout(resolve, 100));
-      anim.style.opacity = '0.5';
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
-    
-    anim.style.opacity = '0';
-    await new Promise(resolve => setTimeout(resolve, 500));
-    enableButtons();
-  }
-
-  async function openCards(count) {
-    disableButtons();
-    clearCards();
-    
-    for (let i = 0; i < count; i++) {
-      const player = getRandomPlayer();
-      const container = document.getElementById('cardsContainer');
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.style.background = '#2c5364';
-      card.innerHTML = `
-        <div style="position:relative;">
-          <div class="rarity-border" style="background: ${player.border};"></div>
-          <div class="card-emoji">${player.emoji}</div>
+      <div class="pity" id="pity">
+        <div class="pity__item" data-tier="epic">
+          <div class="pity__head">
+            <span class="pity__label">Гарантия EPIC</span>
+            <span class="pity__value" id="pityEpicText">0/10</span>
+          </div>
+          <div class="pity__track"><i id="pityEpicFill"></i></div>
         </div>
-        <div class="card-name">${player.name}</div>
-        <div class="card-ovr">${player.ovr}</div>
-      `;
-      container.appendChild(card);
-
-      if (player.name === 'СЕКРЕТ-001' || player.name === 'СЕКРЕТ-002') {
-        await showSecretAnimation();
-        playSound('suii');
-      } else if (player.name === 'Марадона' || player.name === 'Пеле' || player.name === 'Зидан') {
-        await showGoatAnimation();
-        playSound('suii');
-      } else if (player.ovr >= 95) {
-        await showEliteAnimation();
-        playSound('diamond');
-      } else if (player.ovr >= 90) {
-        playSound('diamond');
-      }
-
-      if (count === 1 && !['Марадона', 'Пеле', 'Зидан', 'СЕКРЕТ-001', 'СЕКРЕТ-002'].includes(player.name)) {
-        setTimeout(() => {
-          card.style.opacity = '0';
-          setTimeout(() => {
-            if (card.parentNode) card.parentNode.removeChild(card);
-          }, 5000);
-        }, 5000);
-      }
-      
-      if (i < count - 1) {
-        await new Promise(resolve => setTimeout(resolve, 100));
-      }
-    }
-    
-    enableButtons();
-  }
-
-  async function openCardsWithLuck(count, multiplier) {
-    disableButtons();
-    clearCards();
-    
-    for (let i = 0; i < count; i++) {
-      const player = getRandomPlayer(multiplier);
-      const container = document.getElementById('cardsContainer');
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.style.background = '#2c5364';
-      card.innerHTML = `
-        <div style="position:relative;">
-          <div class="rarity-border" style="background: ${player.border};"></div>
-          <div class="card-emoji">${player.emoji}</div>
+        <div class="pity__item" data-tier="legendary">
+          <div class="pity__head">
+            <span class="pity__label">Гарантия LEGENDARY</span>
+            <span class="pity__value" id="pityLegendaryText">0/40</span>
+          </div>
+          <div class="pity__track"><i id="pityLegendaryFill"></i></div>
         </div>
-        <div class="card-name">${player.name}</div>
-        <div class="card-ovr">${player.ovr}</div>
-      `;
-      container.appendChild(card);
-
-      if (player.name === 'СЕКРЕТ-001' || player.name === 'СЕКРЕТ-002') {
-        await showSecretAnimation();
-        playSound('suii');
-      } else if (player.name === 'Марадона' || player.name === 'Пеле' || player.name === 'Зидан') {
-        await showGoatAnimation();
-        playSound('suii');
-      } else if (player.ovr >= 95) {
-        await showEliteAnimation();
-        playSound('diamond');
-      } else if (player.ovr >= 90) {
-        playSound('diamond');
-      }
-
-      if (count === 1 && !['Марадона', 'Пеле', 'Зидан', 'СЕКРЕТ-001', 'СЕКРЕТ-002'].includes(player.name)) {
-        setTimeout(() => {
-          card.style.opacity = '0';
-          setTimeout(() => {
-            if (card.parentNode) card.parentNode.removeChild(card);
-          }, 5000);
-        }, 5000);
-      }
-      
-      if (i < count - 1) {
-        await new Promise(resolve => setTimeout(resolve, 100));
-      }
-    }
-    
-    enableButtons();
-  }
-
-  async function openSpecial() {
-    disableButtons();
-    clearCards();
-    
-    const player = getSpecialPlayer();
-    const container = document.getElementById('cardsContainer');
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.style.background = '#2c5364';
-    card.innerHTML = `
-      <div style="position:relative;">
-        <div class="rarity-border" style="background: ${player.border};"></div>
-        <div class="card-emoji">${player.emoji}</div>
       </div>
-      <div class="card-name">${player.name}</div>
-      <div class="card-ovr">${player.ovr}</div>
-    `;
-    container.appendChild(card);
+    </section>
 
-    if (player.name === 'Марадона' || player.name === 'Пеле' || player.name === 'Зидан') {
-      await showGoatAnimation();
-      playSound('suii');
-    } else if (player.ovr >= 95) {
-      await showEliteAnimation();
-      playSound('diamond');
-    } else if (player.ovr >= 90) {
-      playSound('diamond');
-    }
+    <section class="shop" aria-labelledby="shopTitle">
+      <div class="section-head">
+        <h2 id="shopTitle">Паки</h2>
+        <p class="section-head__hint">Клавиши 1–6 открывают пак, I — индекс, M — звук</p>
+      </div>
 
-    // Добавляем карту в открытые
-    if (!openedCards.includes(player.name)) {
-      openedCards.push(player.name);
-    }
-    
-    enableButtons();
-  }
+      <div class="pack-grid" id="packGrid"></div>
 
-  function checkPassword() {
-    const input = document.getElementById('adminInput');
-    if (input.value === 'rngfootball') {
-      document.getElementById('btn5x').classList.add('enabled');
-      document.getElementById('btn10x').classList.add('enabled');
-      document.getElementById('adminPanel').style.display = 'none';
-    } else {
-      alert('Неверный пароль');
-    }
-    input.value = '';
-  }
+      <div class="rescue" id="rescueBar" hidden>
+        <p>Монеты кончились. Спонсор даст <strong>+500</strong> — но не чаще раза в минуту.</p>
+        <button class="btn btn--primary" id="rescueBtn" type="button">Получить 500</button>
+      </div>
 
-  function showIndex() {
-    const indexWindow = document.getElementById('indexWindow');
-    const container = document.getElementById('indexContainer');
-    container.innerHTML = '';
-    
-    players.forEach(player => {
-      const card = document.createElement('div');
-      card.className = 'index-card';
-      if (openedCards.includes(player.name)) {
-        card.classList.add('opened');
-        card.style.background = '#2c5364';
-      } else {
-        card.classList.add('unopened');
-      }
-      
-      card.innerHTML = `
-        <div style="position:relative;">
-          <div class="rarity-border-index" style="background: ${player.border};"></div>
-          <div class="index-card-emoji">${player.emoji}</div>
+      <details class="odds" id="odds">
+        <summary>Шансы, гарантии и как это работает</summary>
+        <div class="odds__body">
+          <ul class="odds__list" id="oddsList"></ul>
+          <p class="odds__note">
+            Шанс указан на одну карту. Пак с гарантией усиливает последнюю карту, а не все сразу.
+            Pity-система: если 10 прокруток подряд без EPIC+ — следующая карта будет EPIC+;
+            если 40 без LEGENDARY+ — следующая будет LEGENDARY+.
+            Дубликат автоматически обменивается на монеты.
+          </p>
         </div>
-        <div class="index-card-name">${player.name}</div>
-        <div class="index-card-ovr">${player.ovr}</div>
-      `;
-      container.appendChild(card);
-    });
-    
-    indexWindow.style.display = 'block';
-  }
+      </details>
+    </section>
+  </main>
 
-  function hideIndex() {
-    document.getElementById('indexWindow').style.display = 'none';
-  }
+  <footer class="foot">
+    <p>Прогресс хранится в localStorage вашего браузера. Сбросить — в Индексе.</p>
+    <p class="foot__version">v6.0 · пересобрано с нуля</p>
+  </footer>
 
-  // Показываем панель администратора
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'a' && e.ctrlKey) {
-      document.getElementById('adminPanel').style.display = 'block';
-    }
-  });
+  <!-- Экран открытия пака -->
+  <dialog class="dialog" id="pullDialog" aria-labelledby="pullTitle">
+    <div class="dialog__head">
+      <div>
+        <h2 id="pullTitle">Ваши карты</h2>
+        <p class="dialog__sub" id="pullSummary"></p>
+      </div>
+      <button class="icon-btn" id="pullSkipBtn" type="button" title="Показать всё сразу">⏩</button>
+    </div>
+    <div class="dialog__body">
+      <div class="pull-grid" id="pullGrid"></div>
+    </div>
+    <form method="dialog" class="dialog__foot">
+      <button class="btn btn--primary" value="done">Забрать</button>
+    </form>
+  </dialog>
 
-  // Включаем обычные кнопки при загрузке
-  window.onload = () => {
-    document.getElementById('btn1').classList.add('enabled');
-    document.getElementById('btn3').classList.add('enabled');
-    document.getElementById('btn5').classList.add('enabled');
-    document.getElementById('specialBtn').classList.add('enabled');
-  };
-</script>
+  <!-- Индекс -->
+  <dialog class="dialog dialog--collection" id="collectionDialog" aria-labelledby="collectionTitle">
+    <div class="dialog__head">
+      <div>
+        <h2 id="collectionTitle">Индекс карт</h2>
+        <p class="dialog__sub" id="collectionProgress">0 из 56 собрано</p>
+      </div>
+      <button class="icon-btn" id="collectionCloseBtn" type="button" title="Закрыть">✕</button>
+    </div>
 
+    <div class="collection-bar">
+      <div class="chips" role="group" aria-label="Фильтр по наличию">
+        <button class="chip chip--filter is-active" type="button" data-status="all">Все</button>
+        <button class="chip chip--filter" type="button" data-status="owned">Собрано</button>
+        <button class="chip chip--filter" type="button" data-status="missing">Не собрано</button>
+      </div>
+      <select class="select" id="raritySelect" aria-label="Фильтр по редкости">
+        <option value="all">Все редкости</option>
+        <option value="common">Обычные</option>
+        <option value="rare">Редкие</option>
+        <option value="epic">Эпические</option>
+        <option value="legendary">Легендарные</option>
+        <option value="mythic">Мифические</option>
+        <option value="secret">Секретные</option>
+      </select>
+      <input class="input" id="searchInput" type="search" placeholder="Поиск по имени" aria-label="Поиск карты" />
+    </div>
+
+    <div class="dialog__body">
+      <div class="rarity-bars" id="rarityBars"></div>
+      <div class="collection-grid" id="collectionGrid"></div>
+      <p class="empty" id="collectionEmpty" hidden>Ничего не нашлось. Смените фильтры.</p>
+
+      <section class="stats" aria-labelledby="statsTitle">
+        <h3 id="statsTitle">Статистика</h3>
+        <dl class="stats__grid" id="collectionStats"></dl>
+      </section>
+    </div>
+
+    <div class="dialog__foot dialog__foot--split">
+      <button class="btn btn--danger" id="resetBtn" type="button">Сбросить прогресс</button>
+      <form method="dialog">
+        <button class="btn btn--primary" value="close">Готово</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Подтверждение -->
+  <dialog class="dialog dialog--small" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="dialog__head">
+      <h2 id="confirmTitle">Точно?</h2>
+    </div>
+    <div class="dialog__body">
+      <p class="confirm__text" id="confirmText"></p>
+    </div>
+    <form method="dialog" class="dialog__foot dialog__foot--split">
+      <button class="btn btn--ghost" value="cancel">Отмена</button>
+      <button class="btn btn--danger" value="ok" id="confirmOk">Подтвердить</button>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
